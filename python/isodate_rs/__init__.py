@@ -74,3 +74,45 @@ __all__ += [
     "time_isoformat",
     "tz_isoformat",
 ]
+
+# ISO datetime format constants
+
+DT_EXT_COMPLETE = (
+    DATE_EXT_COMPLETE + "T" + TIME_EXT_COMPLETE + TZ_EXT
+)
+
+DT_BAS_COMPLETE = (
+    DATE_BAS_COMPLETE + "T" + TIME_BAS_COMPLETE + TZ_BAS
+)
+
+DT_EXT_ORD_COMPLETE = (
+    DATE_EXT_ORD_COMPLETE + "T" + TIME_EXT_COMPLETE + TZ_EXT
+)
+
+DT_BAS_ORD_COMPLETE = (
+    DATE_BAS_ORD_COMPLETE + "T" + TIME_BAS_COMPLETE + TZ_BAS
+)
+
+DT_EXT_WEEK_COMPLETE = (
+    DATE_EXT_WEEK_COMPLETE + "T" + TIME_EXT_COMPLETE + TZ_EXT
+)
+
+DT_BAS_WEEK_COMPLETE = (
+    DATE_BAS_WEEK_COMPLETE + "T" + TIME_BAS_COMPLETE + TZ_BAS
+)
+
+__all__ += [
+    "parse_tzinfo",
+    "parse_datetime",
+    "DT_EXT_COMPLETE",
+    "DT_BAS_COMPLETE",
+    "DT_EXT_ORD_COMPLETE",
+    "DT_BAS_ORD_COMPLETE",
+    "DT_EXT_WEEK_COMPLETE",
+    "DT_BAS_WEEK_COMPLETE",
+]
+
+__all__ += [
+    "datetime_isoformat",
+    "strftime",
+]

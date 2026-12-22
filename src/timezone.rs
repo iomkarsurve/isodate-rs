@@ -132,3 +132,40 @@ pub fn tz_isoformat(dt: &Bound<'_, PyAny>, format: &str) -> PyResult<String> {
         ))),
     }
 }
+/// Public ISO 8601 timezone parser.
+#[pyfunction]
+pub fn parse_tzinfo<'py>(
+    py: Python<'py>,
+    tzstring: &str,
+) -> PyResult<Option<Bound<'py, PyTzInfo>>> {
+    let bytes = tzstring.as_bytes();
+
+    // UTC designator.
+    if bytes.first() == Some(&b'Z') {
+        return parse_timezone(py, "Z");
+    }
+
+    // Match the upstream parser's optional timezone prefix.
+    if !matches!(bytes.first(), Some(b'+') | Some(b'-')) {
+        return Ok(None);
+    }
+
+    // A signed timezone requires two hour digits.
+    if bytes.len() < 3 || two_digits(bytes[1], bytes[2]).is_none() {
+        return Ok(None);
+    }
+
+    let length = if bytes.len() >= 6 && bytes[3] == b':' && two_digits(bytes[4], bytes[5]).is_some()
+    {
+        // +HH:MM
+        6
+    } else if bytes.len() >= 5 && two_digits(bytes[3], bytes[4]).is_some() {
+        // +HHMM
+        5
+    } else {
+        // +HH
+        3
+    };
+
+    parse_timezone(py, &tzstring[..length])
+}
