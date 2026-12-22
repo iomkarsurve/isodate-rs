@@ -162,3 +162,18 @@ of the original isodate library.
 BSD 3-Clause.
 
 See LICENSE and LICENSE.upstream.
+
+
+## Known limitations
+
+- Custom Decimal contexts may affect compatibility with
+  fractional time parsing.
+- Custom datetime subclasses may behave differently from
+  the original isodate implementation.
+- Exception types and messages may differ for unusual inputs.
+- Calendar arithmetic and timezone compatibility classes
+  currently retain upstream Python implementations.
+- Native extensions may increase baseline process memory.
+
+The project prioritises compatibility with standard Python
+datetime types and commonly used ISO 8601 representations.
