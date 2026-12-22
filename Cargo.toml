@@ -2,8 +2,12 @@
 name = "isodate-rs"
 version = "0.1.0"
 edition = "2024"
+description = "Rust-powered ISO 8601 parsing and formatting with Python compatibility"
+license = "BSD-3-Clause"
+repository = "https://github.com/iomkarsurve/isodate-rs"
+readme = "README.md"
+keywords = ["iso8601", "datetime", "duration", "parser"]
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 [lib]
 name = "isodate_rs"
 crate-type = ["cdylib"]

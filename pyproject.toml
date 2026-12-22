@@ -4,21 +4,55 @@ build-backend = "maturin"
 
 [project]
 name = "isodate-rs"
-requires-python = ">=3.8"
-classifiers = [
-    "Programming Language :: Rust",
-    "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
+description = "Fast Rust-powered ISO 8601 parsing and formatting"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "LICENSE.upstream"]
+
+authors = [
+    { name = "Omkar Amrit Surve" }
 ]
+
+keywords = [
+    "iso8601",
+    "datetime",
+    "duration",
+    "rust",
+    "isodate",
+    "parser"
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
 dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://github.com/iomkarsurve/isodate-rs"
+Repository = "https://github.com/iomkarsurve/isodate-rs"
+Issues = "https://github.com/iomkarsurve/isodate-rs/issues"
+
 [project.optional-dependencies]
 tests = [
     "pytest",
+    "pytest-benchmark",
+    "isodate>=0.7.2,<0.8",
 ]
+
 [tool.maturin]
 python-source = "python"
+
 exclude = [
     "**/__pycache__",
     "**/*.pyc",
-    "**/*.pyo"
+    "**/*.pyo",
+    "benchmarks/*.json",
+    "upstream/**",
 ]
