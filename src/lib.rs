@@ -7,6 +7,7 @@ mod error;
 mod formatting;
 mod time;
 mod timezone;
+mod duration_format;
 
 #[pymodule]
 fn isodate_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -31,6 +32,13 @@ fn isodate_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(formatting::strftime, m)?)?;
 
     m.add_function(wrap_pyfunction!(duration::parse_duration, m)?)?;
+
+    m.add_function(
+    wrap_pyfunction!(
+        formatting::duration_isoformat,
+        m
+    )?
+)?;
 
     Ok(())
 }

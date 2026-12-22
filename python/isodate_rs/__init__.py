@@ -123,3 +123,39 @@ __all__ += [
     "Duration",
     "parse_duration",
 ]
+
+# ISO 8601 duration format constants
+
+D_DEFAULT = "P%P"
+D_WEEK = "P%p"
+
+D_ALT_EXT = (
+    "P" + DATE_EXT_COMPLETE + "T" + TIME_EXT_COMPLETE
+)
+
+D_ALT_BAS = (
+    "P" + DATE_BAS_COMPLETE + "T" + TIME_BAS_COMPLETE
+)
+
+D_ALT_EXT_ORD = (
+    "P" + DATE_EXT_ORD_COMPLETE + "T" + TIME_EXT_COMPLETE
+)
+
+D_ALT_BAS_ORD = (
+    "P" + DATE_BAS_ORD_COMPLETE + "T" + TIME_BAS_COMPLETE
+)
+
+from importlib.metadata import version as _version
+
+__version__ = _version("isodate-rs")
+
+__all__ += [
+    "duration_isoformat",
+    "D_DEFAULT",
+    "D_WEEK",
+    "D_ALT_EXT",
+    "D_ALT_BAS",
+    "D_ALT_EXT_ORD",
+    "D_ALT_BAS_ORD",
+    "__version__",
+]

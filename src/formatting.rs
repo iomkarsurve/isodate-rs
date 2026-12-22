@@ -65,6 +65,20 @@ fn format_iso(
 ) -> PyResult<String> {
     let (date, time) = extract_components(value);
 
+    // Dispatch duration objects to the duration formatter.
+if date.is_none() && time.is_none() {
+    if let Some(result) =
+        crate::duration_format::format_if_duration(
+            value,
+            format_string,
+            yeardigits,
+            false,
+        )?
+    {
+        return Ok(result);
+    }
+}
+
     // Preserve the existing optimized date path.
     if format_string == "%Y-%m-%d" && yeardigits == 4 {
         let (year, month, day) = date.ok_or_else(missing_date)?;
@@ -254,4 +268,31 @@ pub fn datetime_isoformat(tdt: &Bound<'_, PyAny>, format: &str) -> PyResult<Stri
 ))]
 pub fn strftime(tdt: &Bound<'_, PyAny>, format: &str, yeardigits: usize) -> PyResult<String> {
     format_iso(tdt, format, yeardigits)
+}
+
+
+/// Format a duration as an ISO 8601 string.
+
+#[pyfunction]
+#[pyo3(signature = (
+    tduration,
+    format="P%P"
+))]
+pub fn duration_isoformat(
+    tduration: &Bound<'_, PyAny>,
+    format: &str,
+) -> PyResult<String> {
+
+    if let Some(result) =
+        crate::duration_format::format_if_duration(
+            tduration,
+            format,
+            4,
+            true,
+        )?
+    {
+        return Ok(result);
+    }
+
+    format_iso(tduration, format, 4)
 }
