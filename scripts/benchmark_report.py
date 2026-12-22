@@ -17,7 +17,7 @@ groups = defaultdict(dict)
 
 for benchmark in data["benchmarks"]:
 
-    name = benchmark["name"]
+    name = benchmark.get("fullname", benchmark["name"])
 
     if not re.search(r"-(Python|Rust)\]$", name):
         continue
@@ -31,6 +31,9 @@ for benchmark in data["benchmarks"]:
         "]",
         name,
     )
+
+    if implementation in groups[case]:
+        raise ValueError(f"Duplicate benchmark: {name}")
 
     groups[case][implementation] = (
         benchmark["stats"]["median"] * 1_000_000_000
@@ -52,7 +55,7 @@ speedups = []
 for name, values in sorted(groups.items()):
 
     if "Python" not in values or "Rust" not in values:
-        continue
+        raise ValueError(f"Incomplete benchmark pair: {name}")
 
     python_ns = values["Python"]
     rust_ns = values["Rust"]

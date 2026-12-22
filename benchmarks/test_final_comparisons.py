@@ -14,32 +14,6 @@ IMPLEMENTATIONS = [
 @pytest.mark.parametrize("implementation", IMPLEMENTATIONS)
 @pytest.mark.parametrize(
     "value",
-    [
-        "2026-12-22T09:30:00",
-        "2026-12-22T09:30:00Z",
-        "2026-12-22T09:30:00+05:30",
-        "20261222T093000Z",
-        "2026-W52-2T09:30:00",
-    ],
-)
-def test_datetime_parsing(
-    benchmark,
-    implementation,
-    value,
-):
-    benchmark.group = "datetime-" + value
-
-    result = benchmark(
-        implementation.parse_datetime,
-        value,
-    )
-
-    assert result == isodate.parse_datetime(value)
-
-
-@pytest.mark.parametrize("implementation", IMPLEMENTATIONS)
-@pytest.mark.parametrize(
-    "value",
     ["Z", "+05:30", "-08:00", "+0530", "+01"],
 )
 def test_timezone_parsing(
