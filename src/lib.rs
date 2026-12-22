@@ -2,6 +2,7 @@ use pyo3::prelude::*;
 
 mod date;
 mod datetime;
+mod duration;
 mod error;
 mod formatting;
 mod time;
@@ -28,6 +29,8 @@ fn isodate_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(formatting::datetime_isoformat, m)?)?;
 
     m.add_function(wrap_pyfunction!(formatting::strftime, m)?)?;
+
+    m.add_function(wrap_pyfunction!(duration::parse_duration, m)?)?;
 
     Ok(())
 }
