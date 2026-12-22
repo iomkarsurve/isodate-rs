@@ -66,18 +66,13 @@ fn format_iso(
     let (date, time) = extract_components(value);
 
     // Dispatch duration objects to the duration formatter.
-if date.is_none() && time.is_none() {
-    if let Some(result) =
-        crate::duration_format::format_if_duration(
-            value,
-            format_string,
-            yeardigits,
-            false,
-        )?
-    {
-        return Ok(result);
+    if date.is_none() && time.is_none() {
+        if let Some(result) =
+            crate::duration_format::format_if_duration(value, format_string, yeardigits, false)?
+        {
+            return Ok(result);
+        }
     }
-}
 
     // Preserve the existing optimized date path.
     if format_string == "%Y-%m-%d" && yeardigits == 4 {
@@ -270,7 +265,6 @@ pub fn strftime(tdt: &Bound<'_, PyAny>, format: &str, yeardigits: usize) -> PyRe
     format_iso(tdt, format, yeardigits)
 }
 
-
 /// Format a duration as an ISO 8601 string.
 
 #[pyfunction]
@@ -278,19 +272,8 @@ pub fn strftime(tdt: &Bound<'_, PyAny>, format: &str, yeardigits: usize) -> PyRe
     tduration,
     format="P%P"
 ))]
-pub fn duration_isoformat(
-    tduration: &Bound<'_, PyAny>,
-    format: &str,
-) -> PyResult<String> {
-
-    if let Some(result) =
-        crate::duration_format::format_if_duration(
-            tduration,
-            format,
-            4,
-            true,
-        )?
-    {
+pub fn duration_isoformat(tduration: &Bound<'_, PyAny>, format: &str) -> PyResult<String> {
+    if let Some(result) = crate::duration_format::format_if_duration(tduration, format, 4, true)? {
         return Ok(result);
     }
 

@@ -2,7 +2,6 @@ use pyo3::exceptions::{PyAttributeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDelta, PyDeltaAccess, PyString};
 
-
 struct DurationFields<'py> {
     days: i64,
     seconds: i64,
@@ -12,17 +11,10 @@ struct DurationFields<'py> {
     months: Option<Bound<'py, PyAny>>,
 }
 
-
 impl DurationFields<'_> {
-
     fn total_microseconds(&self) -> i128 {
-        (
-            self.days as i128 * 86_400
-            + self.seconds as i128
-        ) * 1_000_000
-            + self.microseconds as i128
+        (self.days as i128 * 86_400 + self.seconds as i128) * 1_000_000 + self.microseconds as i128
     }
-
 
     fn is_negative(&self) -> PyResult<bool> {
         if let Some(years) = &self.years {
@@ -40,16 +32,13 @@ impl DurationFields<'_> {
         Ok(self.total_microseconds() < 0)
     }
 
-
     fn default_components(&self) -> PyResult<String> {
         let mut result = String::with_capacity(48);
 
         // Retain Decimal precision for calendar components.
         if let Some(years) = &self.years {
             if years.is_truthy()? {
-                result.push_str(
-                    years.abs()?.str()?.to_str()?
-                );
+                result.push_str(years.abs()?.str()?.to_str()?);
 
                 result.push('Y');
             }
@@ -57,9 +46,7 @@ impl DurationFields<'_> {
 
         if let Some(months) = &self.months {
             if months.is_truthy()? {
-                result.push_str(
-                    months.abs()?.str()?.to_str()?
-                );
+                result.push_str(months.abs()?.str()?.to_str()?);
 
                 result.push('M');
             }
@@ -84,11 +71,7 @@ impl DurationFields<'_> {
             result.push_str(&format!("{days}D"));
         }
 
-        if hours != 0
-            || minutes != 0
-            || seconds != 0
-            || microseconds != 0
-        {
+        if hours != 0 || minutes != 0 || seconds != 0 || microseconds != 0 {
             result.push('T');
 
             if hours != 0 {
@@ -103,13 +86,9 @@ impl DurationFields<'_> {
                 if microseconds == 0 {
                     result.push_str(&format!("{seconds}S"));
                 } else {
-                    let fraction =
-                        format!("{microseconds:06}");
+                    let fraction = format!("{microseconds:06}");
 
-                    result.push_str(&format!(
-                        "{seconds}.{}S",
-                        fraction.trim_end_matches('0')
-                    ));
+                    result.push_str(&format!("{seconds}.{}S", fraction.trim_end_matches('0')));
                 }
             }
         }
@@ -122,13 +101,9 @@ impl DurationFields<'_> {
     }
 }
 
-
 // Extract Python duration data.
 
-fn extract_duration<'py>(
-    value: &Bound<'py, PyAny>,
-) -> PyResult<Option<DurationFields<'py>>> {
-
+fn extract_duration<'py>(value: &Bound<'py, PyAny>) -> PyResult<Option<DurationFields<'py>>> {
     // Native fast path for datetime.timedelta.
     if let Ok(delta) = value.cast::<PyDelta>() {
         return Ok(Some(DurationFields {
@@ -151,9 +126,7 @@ fn extract_duration<'py>(
         return Ok(None);
     }
 
-    let delta = value
-        .getattr("tdelta")?
-        .cast_into::<PyDelta>()?;
+    let delta = value.getattr("tdelta")?.cast_into::<PyDelta>()?;
 
     Ok(Some(DurationFields {
         days: delta.get_days() as i64,
@@ -165,22 +138,16 @@ fn extract_duration<'py>(
     }))
 }
 
-
 // Format an arbitrary Python numeric value using
 // Python's integer-formatting semantics.
 
-fn format_numeric(
-    value: &Bound<'_, PyAny>,
-    width: usize,
-) -> PyResult<String> {
-
+fn format_numeric(value: &Bound<'_, PyAny>, width: usize) -> PyResult<String> {
     let pattern = format!("%0{width}d");
 
     PyString::new(value.py(), &pattern)
         .call_method1("__mod__", (value,))?
         .extract::<String>()
 }
-
 
 // Shared duration formatting engine.
 
@@ -190,13 +157,11 @@ pub(crate) fn format_if_duration(
     yeardigits: usize,
     with_sign: bool,
 ) -> PyResult<Option<String>> {
-
     let Some(fields) = extract_duration(value)? else {
         return Ok(None);
     };
 
-    let mut result =
-        String::with_capacity(format_string.len() + 48);
+    let mut result = String::with_capacity(format_string.len() + 48);
 
     if with_sign && fields.is_negative()? {
         result.push('-');
@@ -214,23 +179,18 @@ pub(crate) fn format_if_duration(
     let mut chars = format_string.chars();
 
     while let Some(character) = chars.next() {
-
         if character != '%' {
             result.push(character);
             continue;
         }
 
         match chars.next() {
-
             Some('P') => {
-                result.push_str(
-                    &fields.default_components()?
-                );
+                result.push_str(&fields.default_components()?);
             }
 
             Some('p') => {
-                let weeks =
-                    fields.days.div_euclid(7).abs();
+                let weeks = fields.days.div_euclid(7).abs();
 
                 result.push_str(&format!("{weeks}W"));
             }
@@ -242,9 +202,7 @@ pub(crate) fn format_if_duration(
             }
 
             Some('d') => {
-                result.push_str(
-                    &format!("{:02}", fields.days)
-                );
+                result.push_str(&format!("{:02}", fields.days));
             }
 
             Some('H') => {
@@ -254,8 +212,7 @@ pub(crate) fn format_if_duration(
             }
 
             Some('M') => {
-                let minutes =
-                    (fields.seconds / 60) % 60;
+                let minutes = (fields.seconds / 60) % 60;
 
                 result.push_str(&format!("{minutes:02}"));
             }
@@ -267,62 +224,38 @@ pub(crate) fn format_if_duration(
             }
 
             Some('f') => {
-                result.push_str(
-                    &format!("{:06}", fields.microseconds)
-                );
+                result.push_str(&format!("{:06}", fields.microseconds));
             }
 
             Some('m') => {
                 let months = fields
                     .months
                     .as_ref()
-                    .ok_or_else(|| {
-                        PyAttributeError::new_err(
-                            "Object has no months attribute"
-                        )
-                    })?;
+                    .ok_or_else(|| PyAttributeError::new_err("Object has no months attribute"))?;
 
-                result.push_str(
-                    &format_numeric(months, 2)?
-                );
+                result.push_str(&format_numeric(months, 2)?);
             }
 
             Some(code @ ('Y' | 'C')) => {
-
                 let years = fields
                     .years
                     .as_ref()
-                    .ok_or_else(|| {
-                        PyAttributeError::new_err(
-                            "Object has no years attribute"
-                        )
-                    })?;
+                    .ok_or_else(|| PyAttributeError::new_err("Object has no years attribute"))?;
 
                 if yeardigits != 4 {
                     result.push('+');
                 }
 
                 if code == 'Y' {
-                    result.push_str(
-                        &format_numeric(years, yeardigits)?
-                    );
+                    result.push_str(&format_numeric(years, yeardigits)?);
                 } else {
                     let width = yeardigits
                         .checked_sub(2)
-                        .ok_or_else(|| {
-                            PyValueError::new_err(
-                                "Invalid century width"
-                            )
-                        })?;
+                        .ok_or_else(|| PyValueError::new_err("Invalid century width"))?;
 
-                    let century = years.call_method1(
-                        "__truediv__",
-                        (100,)
-                    )?;
+                    let century = years.call_method1("__truediv__", (100,))?;
 
-                    result.push_str(
-                        &format_numeric(&century, width)?
-                    );
+                    result.push_str(&format_numeric(&century, width)?);
                 }
             }
 
