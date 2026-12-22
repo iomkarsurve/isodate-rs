@@ -41,3 +41,5 @@ build/
 
 # Benchmark results
 .benchmarks/
+# Raw benchmark data
+/benchmarks/*.json
