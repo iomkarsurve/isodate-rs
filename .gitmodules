@@ -1,0 +1,3 @@
+[submodule "upstream/isodate"]
+	path = upstream/isodate
+	url = https://github.com/gweis/isodate.git
