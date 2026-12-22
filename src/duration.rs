@@ -204,10 +204,8 @@ pub fn parse_duration<'py>(
     let use_timedelta = as_timedelta_if_possible && is_zero(values[0]) && is_zero(values[1]);
 
     // Native fast path for integer-based timedelta values.
-    if use_timedelta {
-        if let Some(result) = integer_duration(py, &values, negative) {
-            return result;
-        }
+    if use_timedelta && let Some(result) = integer_duration(py, &values, negative) {
+        return result;
     }
 
     let weeks = parse_number(values[2])?;

@@ -66,12 +66,12 @@ fn format_iso(
     let (date, time) = extract_components(value);
 
     // Dispatch duration objects to the duration formatter.
-    if date.is_none() && time.is_none() {
-        if let Some(result) =
+    if date.is_none()
+        && time.is_none()
+        && let Some(result) =
             crate::duration_format::format_if_duration(value, format_string, yeardigits, false)?
-        {
-            return Ok(result);
-        }
+    {
+        return Ok(result);
     }
 
     // Preserve the existing optimized date path.

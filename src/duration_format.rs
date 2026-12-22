@@ -17,16 +17,16 @@ impl DurationFields<'_> {
     }
 
     fn is_negative(&self) -> PyResult<bool> {
-        if let Some(years) = &self.years {
-            if years.lt(0)? {
-                return Ok(true);
-            }
+        if let Some(years) = &self.years
+            && years.lt(0)?
+        {
+            return Ok(true);
         }
 
-        if let Some(months) = &self.months {
-            if months.lt(0)? {
-                return Ok(true);
-            }
+        if let Some(months) = &self.months
+            && months.lt(0)?
+        {
+            return Ok(true);
         }
 
         Ok(self.total_microseconds() < 0)
@@ -36,20 +36,20 @@ impl DurationFields<'_> {
         let mut result = String::with_capacity(48);
 
         // Retain Decimal precision for calendar components.
-        if let Some(years) = &self.years {
-            if years.is_truthy()? {
-                result.push_str(years.abs()?.str()?.to_str()?);
+        if let Some(years) = &self.years
+            && years.is_truthy()?
+        {
+            result.push_str(years.abs()?.str()?.to_str()?);
 
-                result.push('Y');
-            }
+            result.push('Y');
         }
 
-        if let Some(months) = &self.months {
-            if months.is_truthy()? {
-                result.push_str(months.abs()?.str()?.to_str()?);
+        if let Some(months) = &self.months
+            && months.is_truthy()?
+        {
+            result.push_str(months.abs()?.str()?.to_str()?);
 
-                result.push('M');
-            }
+            result.push('M');
         }
 
         // i128 prevents overflow for large timedeltas.

@@ -57,14 +57,17 @@ pub fn parse_time<'py>(py: Python<'py>, timestring: &str) -> PyResult<Bound<'py,
     let input = timestring.strip_prefix('T').unwrap_or(timestring);
 
     // Separate the time and timezone portions.
-    let (time_part, timezone_part) = match input.find(|c| matches!(c, 'Z' | '+' | '-')) {
+    let (time_part, timezone_part) = match input.find(['Z', '+', '-']) {
         Some(index) => input.split_at(index),
         None => (input, ""),
     };
 
     // Separate fractional digits.
-    let (main, fraction) = match time_part.find(|c| matches!(c, '.' | ',')) {
-        Some(index) => (&time_part[..index], Some(time_part[index + 1..].as_bytes())),
+    let (main, fraction) = match time_part.find(['.', ',']) {
+        Some(index) => (
+            &time_part[..index],
+            Some(&time_part.as_bytes()[index + 1..]),
+        ),
 
         None => (time_part, None),
     };
