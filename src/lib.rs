@@ -1,13 +1,10 @@
 use pyo3::prelude::*;
 
-/// A Python module implemented in Rust.
-#[pymodule]
-mod isodate_rs {
-    use pyo3::prelude::*;
+mod date;
 
-    /// Formats the sum of two numbers as string.
-    #[pyfunction]
-    fn sum_as_string(a: usize, b: usize) -> PyResult<String> {
-        Ok((a + b).to_string())
-    }
+#[pymodule]
+fn isodate_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(date::parse_date, m)?)?;
+
+    Ok(())
 }
