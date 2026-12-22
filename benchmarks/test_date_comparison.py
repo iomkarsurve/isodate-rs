@@ -19,7 +19,7 @@ import isodate_rs
         "2026-W52-2",
     ],
 )
-def test_date(benchmark, implementation, value):git status
+def test_date(benchmark, implementation, value):
     benchmark.group = value
     result = benchmark(implementation, value)
 
